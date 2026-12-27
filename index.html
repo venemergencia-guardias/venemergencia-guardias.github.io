@@ -1,0 +1,811 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#d90f1e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Mis Guardias">
+<title>Mis Guardias · Grupo Venemergencia</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="icons/favicon.png?v=2">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=2">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --red: #d90f1e;
+  --red-dark: #b30b17;
+  --red-soft: #fdebed;
+  --lime: #a6cf0a;
+  --lime-soft: #eef7c8;
+  --lime-ink: #2c3f00;
+  --bg: #f3f5f8;
+  --card: #ffffff;
+  --ink: #1a202c;
+  --muted: #5e6672;
+  --line: #e2e6ed;
+  --warn-bg: #fff8e6;
+  --warn-line: #f1d38a;
+  --warn-ink: #6e4c00;
+  --info-bg: #eef4fb;
+  --info-line: #c7dbf4;
+  --info-ink: #1e3a5f;
+  --shadow: 0 2px 10px rgba(15, 23, 42, .05);
+  --font: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; padding: 0; background: var(--bg); color: var(--ink); font-family: var(--font); -webkit-font-smoothing: antialiased; }
+body { min-height: 100dvh; display: flex; flex-direction: column; padding-bottom: env(safe-area-inset-bottom, 0px); }
+
+/* Header */
+.topbar { position: sticky; top: 0; z-index: 20; background: var(--card); border-bottom: 1px solid var(--line); }
+.topbar-in { max-width: 540px; margin: 0 auto; padding: .75rem 1rem; display: flex; align-items: center; justify-content: space-between; gap: .6rem; }
+.brand { display: flex; align-items: center; gap: .6rem; min-width: 0; }
+.brand-logo { width: 34px; height: 34px; border-radius: 9px; flex-shrink: 0; object-fit: contain; }
+.brand-txt { min-width: 0; }
+.brand-name { font-family: "Poppins", var(--font); font-weight: 700; font-size: 1.02rem; line-height: 1.1; color: var(--red); letter-spacing: -.01em; }
+.brand-name span { font-weight: 600; font-size: .82rem; color: var(--muted); display: block; font-family: var(--font); margin-top: 1px; }
+.btn-outline { border: 1px solid var(--line); background: var(--card); color: var(--ink); font: 600 .8rem var(--font); padding: .46rem .78rem; border-radius: 10px; cursor: pointer; white-space: nowrap; }
+.btn-outline:active { background: var(--bg); }
+
+/* Main container */
+.wrap { width: 100%; max-width: 540px; margin: 0 auto; padding: 1rem .9rem 2.2rem; display: grid; gap: .9rem; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 1.1rem; box-shadow: var(--shadow); }
+[hidden] { display: none !important; }
+
+/* Month selector pill */
+.month-pill { display: inline-flex; align-items: center; position: relative; border-radius: 999px; background: var(--lime-soft); color: var(--lime-ink); font-weight: 700; font-size: .82rem; }
+.month-pill.red { background: transparent; color: var(--red); padding: 0; font-size: .88rem; }
+.month-pill select { appearance: none; -webkit-appearance: none; border: 0; background: transparent; color: inherit; font: inherit; padding: .36rem 1.85rem .36rem .85rem; cursor: pointer; border-radius: 999px; }
+.month-pill.red select { padding: .15rem 1.45rem .15rem 0; }
+.month-pill::after { content: "▾"; position: absolute; right: .72rem; pointer-events: none; font-size: .85em; }
+.month-pill.red::after { right: .15rem; }
+
+/* Screen 1: Search */
+.hero-title { margin: .7rem 0 .25rem; font-size: 1.38rem; font-weight: 700; letter-spacing: -.015em; line-height: 1.2; }
+.hero-sub { margin: 0 0 .9rem; color: var(--muted); font-size: .9rem; line-height: 1.4; }
+.search-box { position: relative; }
+.search-box svg { position: absolute; left: .85rem; top: 50%; transform: translateY(-50%); width: 18px; height: 18px; stroke: var(--muted); fill: none; stroke-width: 2; pointer-events: none; }
+.search-in { width: 100%; border: 1.5px solid #cfd6e1; border-radius: 12px; padding: .78rem .9rem .78rem 2.55rem; font: 500 16px var(--font); color: var(--ink); background: #fff; outline: none; transition: border-color .15s, box-shadow .15s; }
+.search-in:focus { border-color: var(--red); box-shadow: 0 0 0 3px rgba(217, 15, 30, .12); }
+.doc-list { margin-top: .65rem; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; max-height: 300px; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+.doc-item { width: 100%; border: 0; border-bottom: 1px solid var(--line); background: #fff; padding: .82rem .95rem; display: flex; align-items: center; justify-content: space-between; gap: .6rem; font: 600 .92rem var(--font); color: var(--ink); text-align: left; cursor: pointer; }
+.doc-item:last-child { border-bottom: 0; }
+.doc-item:hover, .doc-item:active { background: var(--red-soft); }
+.doc-item .sub { font-size: .76rem; font-weight: 500; color: var(--muted); display: block; margin-top: 2px; }
+.doc-item .chev { color: var(--red); font-weight: 700; font-size: 1rem; flex-shrink: 0; }
+.quick-card { display: flex; align-items: center; justify-content: space-between; gap: .75rem; cursor: pointer; width: 100%; text-align: left; }
+.quick-card:active { background: var(--red-soft); }
+.quick-lbl { font-size: .72rem; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: var(--muted); }
+.quick-name { font-size: .95rem; font-weight: 700; color: var(--ink); margin-top: .18rem; }
+.quick-name span { color: var(--red); }
+
+/* Screen 2: Doctor schedule */
+.doc-head { display: grid; gap: .38rem; }
+.doc-title { margin: 0; font-size: 1.42rem; font-weight: 700; letter-spacing: -.015em; line-height: 1.15; }
+.chips { display: flex; flex-wrap: wrap; gap: .45rem; margin-top: .15rem; }
+.chip { display: inline-flex; align-items: center; padding: .28rem .68rem; border-radius: 999px; font-size: .8rem; font-weight: 600; background: #edf0f5; color: #364152; }
+.chip.red { background: var(--red-soft); color: var(--red-dark); }
+.chip.lime { background: var(--lime); color: #1b2800; font-size: .72rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
+
+/* Next shift highlight card */
+.next-card { border-left: 4px solid var(--red); display: grid; gap: .48rem; }
+.next-main { font-size: 1.08rem; font-weight: 700; line-height: 1.25; }
+.next-time { font-size: .88rem; color: var(--muted); font-weight: 500; }
+.seat-pill { display: inline-flex; align-items: center; gap: .35rem; width: fit-content; padding: .26rem .72rem; border-radius: 999px; border: 1.5px solid var(--red); background: var(--red-soft); color: var(--red-dark); font-size: .82rem; font-weight: 700; }
+.seat-pill.ext { border-color: var(--line); background: var(--bg); color: var(--muted); }
+.meals { display: flex; flex-wrap: wrap; gap: .5rem .85rem; padding-top: .55rem; margin-top: .15rem; border-top: 1px solid var(--line); font-size: .8rem; color: var(--muted); font-weight: 500; }
+.meals span { display: inline-flex; align-items: center; gap: .25rem; white-space: nowrap; }
+
+/* Weekly quick summary strip */
+.week-strip { display: grid; gap: .45rem; }
+.week-strip-title { font-size: .74rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.week-tags { display: flex; flex-wrap: wrap; gap: .4rem; }
+.wtag { display: inline-flex; align-items: center; gap: .35rem; padding: .34rem .62rem; border-radius: 10px; font-size: .8rem; font-weight: 600; border: 1px solid var(--line); background: var(--bg); color: var(--ink); }
+.wtag b { color: var(--ink); }
+.wtag .wsvc { font-weight: 700; padding: .08rem .42rem; border-radius: 6px; font-size: .74rem; }
+.svc-omt { background: #fdebed; color: #b30b17; }
+.svc-omv { background: #e0effe; color: #0b4a8c; }
+.svc-amd { background: #dff5ec; color: #0c5d41; }
+.svc-emd { background: #ede7fe; color: #4c1d95; }
+.svc-oth { background: #fef0d5; color: #8a4b00; }
+
+/* Calendar grid */
+.cal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: .65rem; }
+.cal-head h2 { margin: 0; font-size: 1rem; font-weight: 700; }
+.cal-head span { font-size: .74rem; color: var(--muted); }
+.cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: .26rem; text-align: center; }
+.cal-dow { font-size: .72rem; font-weight: 700; color: var(--muted); padding-bottom: .3rem; }
+.cal-day { min-height: 46px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; border-radius: 10px; font-size: .84rem; font-weight: 600; color: var(--ink); border: 1px solid transparent; background: transparent; padding: 3px 1px; }
+.cal-day.today { border-color: #94a3b8; background: #f8fafc; }
+.cal-day.shift { cursor: pointer; font-weight: 700; border-color: transparent; }
+.cal-day.shift.svc-omt { background: #d90f1e; color: #fff; box-shadow: 0 2px 5px rgba(217, 15, 30, .24); }
+.cal-day.shift.svc-omv { background: #1463b8; color: #fff; box-shadow: 0 2px 5px rgba(20, 99, 184, .24); }
+.cal-day.shift.svc-amd { background: #0f7a55; color: #fff; box-shadow: 0 2px 5px rgba(15, 122, 85, .24); }
+.cal-day.shift.svc-emd { background: #6d28d9; color: #fff; box-shadow: 0 2px 5px rgba(109, 40, 217, .24); }
+.cal-day.shift.svc-oth { background: #b45309; color: #fff; box-shadow: 0 2px 5px rgba(180, 83, 9, .24); }
+.cal-day.shift.active { box-shadow: 0 0 0 3px var(--lime); }
+.cal-day .cd-num { line-height: 1.05; font-size: .86rem; }
+.cal-day .cd-svc { font-size: .62rem; font-weight: 700; letter-spacing: .01em; line-height: 1; opacity: .95; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cal-legend { display: flex; flex-wrap: wrap; gap: .45rem .8rem; margin-top: .7rem; padding-top: .6rem; border-top: 1px solid var(--line); font-size: .74rem; color: var(--muted); }
+.cal-leg-item { display: inline-flex; align-items: center; gap: .3rem; font-weight: 600; }
+.cal-leg-dot { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+
+/* Disclaimer */
+.disclaimer { background: var(--warn-bg); border: 1px solid var(--warn-line); color: var(--warn-ink); border-radius: 12px; padding: .72rem .85rem; font-size: .8rem; line-height: 1.4; display: flex; gap: .55rem; align-items: flex-start; }
+.disclaimer svg { width: 17px; height: 17px; flex-shrink: 0; margin-top: 1px; stroke: currentColor; fill: none; stroke-width: 2; }
+.disclaimer-plain { text-align: center; color: var(--muted); font-size: .78rem; line-height: 1.4; padding: .2rem .5rem; }
+
+/* Primary CTA */
+.btn-primary { width: 100%; border: 0; border-radius: 13px; background: var(--red); color: #fff; font: 700 .95rem var(--font); padding: .92rem 1rem; display: inline-flex; align-items: center; justify-content: center; gap: .55rem; cursor: pointer; box-shadow: 0 4px 12px rgba(217, 15, 30, .25); }
+.btn-primary:active { background: var(--red-dark); transform: scale(.99); }
+.btn-primary svg { width: 19px; height: 19px; stroke: currentColor; fill: none; stroke-width: 2; }
+
+/* Detailed shift cards list */
+.sec-title { margin: .2rem 0 0; font-size: .95rem; font-weight: 700; display: flex; align-items: center; justify-content: space-between; }
+.shifts-list { display: grid; gap: .65rem; }
+.shift-card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: .9rem 1rem; display: grid; gap: .38rem; transition: border-color .2s, box-shadow .2s; }
+.shift-card.flash { border-color: var(--red); box-shadow: 0 0 0 3px rgba(217, 15, 30, .14); }
+.shift-top { display: flex; align-items: flex-start; justify-content: space-between; gap: .5rem; }
+.shift-date { font-weight: 700; font-size: .95rem; }
+.shift-svc { font-size: .82rem; font-weight: 700; color: var(--red); }
+.shift-meta { font-size: .82rem; color: var(--muted); display: flex; flex-wrap: wrap; gap: .4rem .75rem; align-items: center; }
+.gcal-mini { display: inline-flex; align-items: center; gap: .3rem; border: 1px solid var(--line); background: var(--bg); color: var(--ink); border-radius: 8px; padding: .34rem .62rem; font: 600 .76rem var(--font); text-decoration: none; width: fit-content; margin-top: .2rem; }
+.gcal-mini:active { background: #e2e8f0; }
+
+/* Install helper */
+.install-tip { background: var(--info-bg); border: 1px solid var(--info-line); color: var(--info-ink); border-radius: 12px; padding: .75rem .9rem; font-size: .8rem; line-height: 1.45; display: flex; align-items: center; justify-content: space-between; gap: .7rem; }
+
+/* Bottom Sheet Modal (Screen 3) */
+.sheet-backdrop { position: fixed; inset: 0; z-index: 50; background: rgba(15, 23, 42, .48); display: flex; align-items: flex-end; justify-content: center; }
+.sheet { width: 100%; max-width: 540px; background: #fff; border-radius: 22px 22px 0 0; padding: .75rem 1.15rem calc(1.25rem + env(safe-area-inset-bottom, 0px)); display: grid; gap: .8rem; max-height: 88dvh; overflow-y: auto; animation: slideUp .2s ease-out; }
+@keyframes slideUp { from { transform: translateY(24px); opacity: .7; } to { transform: translateY(0); opacity: 1; } }
+.sheet-handle { width: 42px; height: 4px; border-radius: 999px; background: #d0d7e2; margin: 0 auto .15rem; }
+.sheet h3 { margin: 0; font-size: 1.18rem; font-weight: 700; }
+.sheet-sub { margin: -.35rem 0 .1rem; font-size: .86rem; color: var(--muted); line-height: 1.35; }
+.exp-btn { width: 100%; border: 0; border-radius: 14px; padding: .92rem 1rem; display: flex; align-items: center; justify-content: space-between; gap: .75rem; text-align: left; cursor: pointer; color: #fff; text-decoration: none; }
+.exp-btn.apple { background: #16181d; }
+.exp-btn.android { background: var(--red); }
+.exp-btn:active { opacity: .92; }
+.exp-left { display: flex; align-items: center; gap: .75rem; min-width: 0; }
+.exp-left svg { width: 22px; height: 22px; flex-shrink: 0; stroke: currentColor; fill: none; stroke-width: 2; }
+.exp-title { font-weight: 700; font-size: .95rem; display: block; }
+.exp-desc { font-size: .78rem; opacity: .88; display: block; margin-top: 2px; }
+.wa-tip { background: var(--info-bg); border: 1px solid var(--info-line); color: var(--info-ink); border-radius: 12px; padding: .72rem .85rem; font-size: .8rem; line-height: 1.42; }
+.wa-tip.urgent { background: var(--warn-bg); border-color: var(--warn-line); color: var(--warn-ink); font-weight: 600; }
+.gcal-list { display: grid; gap: .4rem; margin-top: .35rem; }
+.gcal-row { display: flex; align-items: center; justify-content: space-between; gap: .5rem; padding: .55rem .72rem; border: 1px solid var(--line); border-radius: 10px; font-size: .82rem; text-decoration: none; color: var(--ink); background: var(--bg); }
+.gcal-row b { color: var(--red); }
+.btn-close-txt { border: 0; background: transparent; color: var(--muted); font: 600 .92rem var(--font); padding: .55rem; cursor: pointer; width: 100%; }
+.toast { position: fixed; left: 50%; bottom: 1.25rem; transform: translateX(-50%); background: #1a202c; color: #fff; padding: .65rem 1rem; border-radius: 999px; font-size: .82rem; font-weight: 600; z-index: 80; box-shadow: 0 6px 20px rgba(0,0,0,.22); max-width: 90vw; text-align: center; }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-in">
+    <div class="brand">
+      <img src="icons/icon-192.png?v=2" alt="Venemergencia" class="brand-logo">
+      <div class="brand-txt">
+        <div class="brand-name">Grupo venemergencia<span>Consulta de Guardias</span></div>
+      </div>
+    </div>
+    <button type="button" class="btn-outline" id="btnChangeDoc" hidden>Cambiar médico</button>
+  </div>
+</header>
+
+<main class="wrap">
+  <!-- PANTALLA 1: BUSCADOR -->
+  <section id="viewSearch" style="display:grid;gap:.9rem">
+    <div class="card">
+      <div class="month-pill">
+        <select id="monthSel1" aria-label="Seleccionar mes"></select>
+      </div>
+      <h1 class="hero-title">Consulta tus guardias del mes</h1>
+      <p class="hero-sub">Escribe tu nombre o apellido para ver tus turnos, puesto en call center y horarios.</p>
+      <div class="search-box">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+        <input id="searchIn" class="search-in" type="search" placeholder="Buscar médico…" autocomplete="off" spellcheck="false" aria-label="Buscar médico">
+      </div>
+      <div id="docList" class="doc-list" role="listbox" aria-label="Lista de médicos"></div>
+    </div>
+
+    <button type="button" class="card quick-card" id="quickCard" hidden>
+      <div>
+        <div class="quick-lbl">Acceso rápido</div>
+        <div class="quick-name">Última consulta: <span id="quickName"></span> →</div>
+      </div>
+    </button>
+
+    <div id="installTip1" class="install-tip" hidden>
+      <span id="installTipTxt"></span>
+      <button type="button" class="btn-outline" id="btnInstallPwa" hidden>Instalar</button>
+    </div>
+
+    <p class="disclaimer-plain">Muestra tu planificación asignada del mes (no incluye cambios puntuales ni guardias compartidas).</p>
+  </section>
+
+  <!-- PANTALLA 2: CALENDARIO Y GUARDIAS DEL MÉDICO -->
+  <section id="viewDoctor" style="display:grid;gap:.9rem" hidden>
+    <div class="doc-head">
+      <div class="month-pill red">
+        <select id="monthSel2" aria-label="Cambiar mes"></select>
+      </div>
+      <h1 class="doc-title" id="docName">—</h1>
+      <div class="chips">
+        <span class="chip red" id="docCntChip">0 guardias</span>
+        <span class="chip" id="docHrsChip">0 horas planificadas</span>
+      </div>
+    </div>
+
+    <div class="card next-card" id="nextCard" hidden></div>
+
+    <div class="card week-strip" id="weekStrip" hidden></div>
+
+    <div class="card">
+      <div class="cal-head">
+        <h2 id="calTitle">—</h2>
+        <span>Toca un día para ver detalle</span>
+      </div>
+      <div class="cal-grid" id="calGrid"></div>
+      <div class="cal-legend" id="calLegend" hidden></div>
+    </div>
+
+    <div class="disclaimer" role="note">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+      <span>Muestra tu planificación asignada del mes (no incluye cambios puntuales ni guardias compartidas).</span>
+    </div>
+
+    <button type="button" class="btn-primary" id="btnOpenExport">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+      Exportar a mi calendario (iPhone / Android)
+    </button>
+
+    <div class="sec-title">
+      <span>Todas tus guardias del mes</span>
+      <span style="font-size:.78rem;color:var(--muted)" id="listCountLbl"></span>
+    </div>
+    <div id="shiftsList" class="shifts-list"></div>
+  </section>
+</main>
+
+<!-- PANTALLA 3: MODAL EXPORTACIÓN CALENDARIO -->
+<div id="exportSheet" class="sheet-backdrop" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="expTitle">
+    <div class="sheet-handle" aria-hidden="true"></div>
+    <h3 id="expTitle">Exportar guardias a tu calendario</h3>
+    <p class="sheet-sub" id="expSub">—</p>
+
+    <button type="button" class="exp-btn apple" id="btnExpApple">
+      <span class="exp-left">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+        <span>
+          <span class="exp-title">iPhone (Calendario de Apple)</span>
+          <span class="exp-desc">Importa todas las guardias del mes en 1 toque (.ics)</span>
+        </span>
+      </span>
+      <span aria-hidden="true">›</span>
+    </button>
+
+    <button type="button" class="exp-btn android" id="btnExpAndroid">
+      <span class="exp-left">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+        <span>
+          <span class="exp-title">Android (Google Calendar)</span>
+          <span class="exp-desc">Descarga el mes completo (.ics) para importar</span>
+        </span>
+      </span>
+      <span aria-hidden="true">›</span>
+    </button>
+
+    <details id="gcalSingleBox" style="border:1px solid var(--line);border-radius:12px;padding:.65rem .8rem">
+      <summary style="font-weight:600;font-size:.84rem;cursor:pointer">O añadir guardia por guardia en Google Calendar</summary>
+      <div id="gcalSingleList" class="gcal-list"></div>
+    </details>
+
+    <div id="waTip" class="wa-tip">
+      <b>Consejo si abriste desde WhatsApp:</b> toca el menú (<b>⋯</b> o <b>⋮</b>) y elige <b>«Abrir en Safari»</b> o <b>«Abrir en Chrome»</b> para importar al calendario sin bloqueos.
+    </div>
+
+    <button type="button" class="btn-close-txt" id="btnCloseExport">Cerrar</button>
+  </div>
+</div>
+
+<div id="toast" class="toast" hidden></div>
+
+<script>
+(() => {
+  'use strict';
+  const CONFIG = {
+    // Cuando el lunes se active public.plan / ics en Code.gs, basta pegar aquí el endpoint /exec
+    LIVE_ENDPOINT: '',
+    DATA_URL: './data.json',
+    LAST_DOC_KEY: 'ven_portal_lastDoc'
+  };
+
+  const $ = (id) => document.getElementById(id);
+  const DAYS_ES = ['DOMINGO', 'LUNES', 'MARTES', 'MIERCOLES', 'JUEVES', 'VIERNES', 'SABADO'];
+  const DAY_SHORT = { LUNES: 'Lunes', MARTES: 'Martes', MIERCOLES: 'Miércoles', JUEVES: 'Jueves', VIERNES: 'Viernes', SABADO: 'Sábado', DOMINGO: 'Domingo' };
+  const MONTH_ES = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
+  const MONTH_SHORT = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
+
+  const state = { data: null, monthKey: '', docNorm: '', docDisplay: '', shifts: [], installPrompt: null };
+
+  const norm = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ').trim().toUpperCase();
+  const esc = (s) => String(s || '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const monthLabelOf = (mk) => {
+    const [y, m] = String(mk).split('-').map(Number);
+    return (MONTH_ES[m - 1] || mk) + ' ' + y;
+  };
+  const shiftHoursOf = (svc) => (/(^|[^0-9])12\s*(H|HR|HRS|HORA|HORAS)(?![A-Z])/.test(norm(svc)) ? 12 : 24);
+  const shiftTimeText = (h) => (h === 12 ? '07:00 a 19:00' : '07:00 a 07:00');
+  function svcMeta(svc) {
+    const n = norm(svc);
+    if (n.includes('OMT')) return { cls: 'svc-omt', code: 'OMT', color: '#d90f1e' };
+    if (n.includes('OMV')) return { cls: 'svc-omv', code: 'OMV', color: '#1463b8' };
+    if (n.includes('AMD')) return { cls: 'svc-amd', code: 'AMD', color: '#0f7a55' };
+    if (n.includes('EMD')) return { cls: 'svc-emd', code: 'EMD', color: '#6d28d9' };
+    if (n.includes('CHEVRON')) return { cls: 'svc-oth', code: 'CHEV', color: '#b45309' };
+    if (n.includes('CRON')) return { cls: 'svc-oth', code: 'CRON', color: '#b45309' };
+    if (n.includes('PED')) return { cls: 'svc-oth', code: 'PED', color: '#b45309' };
+    if (n.includes('LEL')) return { cls: 'svc-oth', code: 'LEL', color: '#b45309' };
+    return { cls: 'svc-oth', code: n.split(' ')[0].slice(0, 4) || 'GUA', color: '#b45309' };
+  }
+  const caracasToday = () => {
+    const now = new Date(Date.now() - 4 * 3600 * 1000);
+    return now.toISOString().slice(0, 10);
+  };
+  const isInAppBrowser = () => /WhatsApp|FBAN|FBAV|Instagram|Line\//i.test(navigator.userAgent || '');
+  const isIOS = () => /iPad|iPhone|iPod/.test(navigator.userAgent || '') || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
+  let toastTimer = null;
+  function showToast(msg) {
+    const t = $('toast'); t.textContent = msg; t.hidden = false;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { t.hidden = true; }, 3800);
+  }
+
+  function getMonthObj() {
+    return (state.data && state.data.months && state.data.months[state.monthKey]) || null;
+  }
+
+  function listDoctorsInMonth() {
+    const m = getMonthObj();
+    if (!m || !m.schedule) return [];
+    const map = new Map();
+    for (const day of Object.keys(m.schedule)) {
+      const svcs = m.schedule[day] || {};
+      for (const svc of Object.keys(svcs)) {
+        for (const doc of svcs[svc] || []) {
+          const k = norm(doc);
+          if (!k || k === 'VACANTE' || k === 'SIN ASIGNAR') continue;
+          if (!map.has(k)) map.set(k, { norm: k, name: doc, days: new Set() });
+          map.get(k).days.add(DAY_SHORT[day] || day);
+        }
+      }
+    }
+    return [...map.values()].sort((a, b) => a.name.localeCompare(b.name, 'es'));
+  }
+
+  function buildDoctorMonthShifts(docNorm) {
+    const m = getMonthObj();
+    if (!m || !m.schedule || !docNorm) return [];
+    const [year, mon] = state.monthKey.split('-').map(Number);
+    const lastDay = new Date(year, mon, 0).getDate();
+    const out = [];
+    for (let d = 1; d <= lastDay; d++) {
+      const dt = new Date(year, mon - 1, d);
+      const dayKey = DAYS_ES[dt.getDay()];
+      const dateStr = `${year}-${String(mon).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+      const daySvcs = m.schedule[dayKey] || {};
+      const seatInfo = (m.seats && m.seats[dayKey] && m.seats[dayKey][docNorm]) || null;
+      for (const svc of Object.keys(daySvcs)) {
+        const docs = daySvcs[svc] || [];
+        if (docs.some((x) => norm(x) === docNorm)) {
+          const hrs = shiftHoursOf(svc);
+          // Solo mostrar puesto de call center si el servicio es de call center (OMT/OMV/CRON/PED/LEL) o si el médico tiene puesto ese día y no es AMD/EMD
+          const isDom = /^(AMD|EMD|CHEVRON)/i.test(norm(svc));
+          out.push({
+            date: dateStr,
+            dayNum: d,
+            dayKey,
+            dayLabel: DAY_SHORT[dayKey] || dayKey,
+            shortDate: `${DAY_SHORT[dayKey]} ${String(d).padStart(2, '0')} ${MONTH_SHORT[mon - 1]}`,
+            svc,
+            hrs,
+            timeText: shiftTimeText(hrs),
+            seat: (!isDom && seatInfo) ? seatInfo : null
+          });
+        }
+      }
+    }
+    return out;
+  }
+
+  function populateMonths() {
+    const keys = Object.keys((state.data && state.data.months) || {}).sort().reverse();
+    if (!state.monthKey || !state.data.months[state.monthKey]) {
+      state.monthKey = (state.data && state.data.defaultMonth && state.data.months[state.data.defaultMonth]) ? state.data.defaultMonth : (keys[0] || '');
+    }
+    const opts = keys.map((k) => `<option value="${esc(k)}"${k === state.monthKey ? ' selected' : ''}>Planificación de ${esc(monthLabelOf(k))}</option>`).join('');
+    $('monthSel1').innerHTML = opts;
+    $('monthSel2').innerHTML = opts;
+  }
+
+  function renderDoctorList() {
+    const docs = listDoctorsInMonth();
+    const q = norm($('searchIn').value);
+    const filtered = q ? docs.filter((d) => d.norm.includes(q)) : docs;
+    const box = $('docList');
+    if (!filtered.length) {
+      box.innerHTML = '<div style="padding:1rem;text-align:center;color:var(--muted);font-size:.88rem">No se encontró ningún médico con ese nombre en este mes.</div>';
+      return;
+    }
+    box.innerHTML = filtered.slice(0, 60).map((d) => `
+      <button type="button" class="doc-item" role="option" data-doc="${esc(d.norm)}" data-name="${esc(d.name)}">
+        <span>${esc(d.name)}<span class="sub">${esc([...d.days].join(' · '))}</span></span>
+        <span class="chev" aria-hidden="true">›</span>
+      </button>`).join('');
+  }
+
+  function renderQuickCard() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(CONFIG.LAST_DOC_KEY) || 'null');
+      if (saved && saved.norm && saved.name) {
+        $('quickName').textContent = saved.name;
+        $('quickCard').dataset.doc = saved.norm;
+        $('quickCard').dataset.name = saved.name;
+        $('quickCard').hidden = false;
+        return;
+      }
+    } catch (_) {}
+    $('quickCard').hidden = true;
+  }
+
+  function mealsHtml(seat) {
+    if (!seat) return '';
+    const items = [];
+    if (seat.d) items.push(`<span>☕ Desayuno ${esc(seat.d)}</span>`);
+    if (seat.l) items.push(`<span>🍽 Almuerzo ${esc(seat.l)}</span>`);
+    if (seat.b) items.push(`<span>⏱ Break ${esc(seat.b)}</span>`);
+    if (seat.c) items.push(`<span>🌙 Cena ${esc(seat.c)}</span>`);
+    return items.length ? `<div class="meals">${items.join('')}</div>` : '';
+  }
+
+  function googleCalLink(sh) {
+    // 07:00 Caracas (UTC-4) = 11:00:00Z
+    const [y, m, d] = sh.date.split('-').map(Number);
+    const startUtc = new Date(Date.UTC(y, m - 1, d, 11, 0, 0));
+    const endUtc = new Date(startUtc.getTime() + sh.hrs * 3600 * 1000);
+    const fmt = (dt) => dt.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}Z$/, 'Z');
+    const loc = sh.seat ? `Puesto ${sh.seat.p} · Call Center Venemergencia` : 'Grupo Venemergencia';
+    const mealLine = sh.seat ? [sh.seat.d ? `Desayuno ${sh.seat.d}` : '', sh.seat.l ? `Almuerzo ${sh.seat.l}` : '', sh.seat.b ? `Break ${sh.seat.b}` : ''].filter(Boolean).join(' · ') : '';
+    const details = [
+      `Planificación de ${monthLabelOf(state.monthKey)}`,
+      `Médico: ${state.docDisplay}`,
+      `Servicio: ${sh.svc}`,
+      `Horario: ${sh.timeText}`,
+      sh.seat ? `Puesto asignado: ${sh.seat.p}` : '',
+      mealLine ? `Horarios de comida: ${mealLine}` : '',
+      'Nota: Muestra tu planificación asignada del mes (no incluye cambios puntuales ni guardias compartidas).'
+    ].filter(Boolean).join('\n');
+    const p = new URLSearchParams({
+      action: 'TEMPLATE',
+      text: `Guardia ${sh.svc} · Venemergencia`,
+      dates: `${fmt(startUtc)}/${fmt(endUtc)}`,
+      location: loc,
+      details
+    });
+    return 'https://calendar.google.com/calendar/render?' + p.toString();
+  }
+
+  function buildIcsContent() {
+    const icsEsc = (t) => String(t || '').replace(/\\/g, '\\\\').replace(/\n/g, '\\n').replace(/,/g, '\\,').replace(/;/g, '\\;');
+    const fmtUtc = (dt) => dt.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}Z$/, 'Z');
+    const stamp = fmtUtc(new Date());
+    const lines = [
+      'BEGIN:VCALENDAR',
+      'VERSION:2.0',
+      'PRODID:-//Grupo Venemergencia//Portal de Guardias//ES',
+      'CALSCALE:GREGORIAN',
+      'METHOD:PUBLISH',
+      `X-WR-CALNAME:${icsEsc('Guardias ' + monthLabelOf(state.monthKey) + ' · Venemergencia')}`,
+      'X-WR-TIMEZONE:America/Caracas'
+    ];
+    for (const sh of state.shifts) {
+      const [y, m, d] = sh.date.split('-').map(Number);
+      const startUtc = new Date(Date.UTC(y, m - 1, d, 11, 0, 0)); // 07:00 VET (UTC-4)
+      const endUtc = new Date(startUtc.getTime() + sh.hrs * 3600 * 1000);
+      const uid = `ven-${sh.date}-${state.docNorm.replace(/[^A-Z0-9]/g, '')}-${sh.hrs}@venemergencia.com`;
+      const loc = sh.seat ? `Puesto ${sh.seat.p} · Call Center Venemergencia` : 'Grupo Venemergencia';
+      const mealLine = sh.seat ? [sh.seat.d ? `Desayuno ${sh.seat.d}` : '', sh.seat.l ? `Almuerzo ${sh.seat.l}` : '', sh.seat.b ? `Break ${sh.seat.b}` : ''].filter(Boolean).join(' · ') : '';
+      const desc = [
+        `Planificación de ${monthLabelOf(state.monthKey)}`,
+        `Médico: ${state.docDisplay}`,
+        `Servicio: ${sh.svc}`,
+        `Horario: ${sh.timeText}`,
+        sh.seat ? `Puesto: ${sh.seat.p}` : '',
+        mealLine ? `Comidas: ${mealLine}` : '',
+        'Muestra tu planificación asignada del mes (no incluye cambios puntuales ni guardias compartidas).'
+      ].filter(Boolean).join('\n');
+      lines.push(
+        'BEGIN:VEVENT',
+        `UID:${uid}`,
+        `DTSTAMP:${stamp}`,
+        `DTSTART:${fmtUtc(startUtc)}`,
+        `DTEND:${fmtUtc(endUtc)}`,
+        `SUMMARY:${icsEsc('Guardia ' + sh.svc + ' · Venemergencia')}`,
+        `LOCATION:${icsEsc(loc)}`,
+        `DESCRIPTION:${icsEsc(desc)}`,
+        'BEGIN:VALARM',
+        'ACTION:DISPLAY',
+        `DESCRIPTION:${icsEsc('Recordatorio: Guardia ' + sh.svc + ' mañana a las 07:00')}`,
+        'TRIGGER:-PT12H',
+        'END:VALARM',
+        'END:VEVENT'
+      );
+    }
+    lines.push('END:VCALENDAR');
+    return lines.join('\r\n') + '\r\n';
+  }
+
+  function downloadIcs(forApple) {
+    if (!state.shifts.length) { showToast('No tienes guardias en este mes para exportar.'); return; }
+    if (CONFIG.LIVE_ENDPOINT) {
+      const url = `${CONFIG.LIVE_ENDPOINT}?action=ics&month=${encodeURIComponent(state.monthKey)}&doc=${encodeURIComponent(state.docDisplay)}`;
+      window.location.href = url;
+      return;
+    }
+    const ics = buildIcsContent();
+    const safeName = state.docDisplay.replace(/[^A-Za-z0-9ÁÉÍÓÚÑáéíóúñ ]+/g, '').trim().replace(/\s+/g, '_').slice(0, 32) || 'Medico';
+    const fname = `Guardias_${safeName}_${state.monthKey}.ics`;
+    const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = fname;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+    showToast(forApple
+      ? 'Archivo .ics generado: toca «Descargar» y luego «Añadir todos» en Calendario.'
+      : 'Archivo .ics descargado: ábrelo desde notificaciones para importar a Google Calendar.');
+  }
+
+  function renderDoctorView() {
+    state.shifts = buildDoctorMonthShifts(state.docNorm);
+    const totalHrs = state.shifts.reduce((acc, s) => acc + s.hrs, 0);
+    const mName = monthLabelOf(state.monthKey);
+    const mOnly = mName.split(' ')[0].toLowerCase();
+
+    $('docName').textContent = state.docDisplay;
+    $('docCntChip').textContent = `${state.shifts.length} guardia${state.shifts.length === 1 ? '' : 's'} en ${mOnly}`;
+    $('docHrsChip').textContent = `${totalHrs} horas planificadas`;
+    $('calTitle').textContent = mName;
+    $('listCountLbl').textContent = `${state.shifts.length} turno${state.shifts.length === 1 ? '' : 's'}`;
+
+    // Próxima guardia
+    const today = caracasToday();
+    const next = state.shifts.find((s) => s.date >= today) || state.shifts[0] || null;
+    const nc = $('nextCard');
+    if (next) {
+      nc.hidden = false;
+      const isUpcoming = next.date >= today;
+      nc.innerHTML = `
+        <span class="chip lime" style="width:fit-content">${isUpcoming ? 'Próxima guardia' : 'Guardia del mes'}</span>
+        <div class="next-main">${esc(next.shortDate)} · ${esc(next.svc)}</div>
+        <div class="next-time">Horario: ${esc(next.timeText)} (${next.hrs} h)</div>
+        ${next.seat ? `<div class="seat-pill">Puesto: ${esc(next.seat.p)}</div>` : '<div class="seat-pill ext">Servicio externo / sin puesto físico en call center</div>'}
+        ${mealsHtml(next.seat)}
+      `;
+    } else {
+      nc.hidden = false;
+      nc.innerHTML = `<div class="next-main">Sin guardias asignadas en ${esc(mName)}</div><div class="next-time">No apareces en la planificación publicada para este mes.</div>`;
+    }
+
+    // Resumen directo por día de la semana ("Tu distribución semanal")
+    const ws = $('weekStrip');
+    const weekOrder = ['LUNES', 'MARTES', 'MIERCOLES', 'JUEVES', 'VIERNES', 'SABADO', 'DOMINGO'];
+    const weekMap = new Map();
+    for (const sh of state.shifts) {
+      const k = sh.dayKey + '|' + sh.svc;
+      if (!weekMap.has(k)) weekMap.set(k, sh);
+    }
+    const weekEntries = [...weekMap.values()].sort((a, b) => weekOrder.indexOf(a.dayKey) - weekOrder.indexOf(b.dayKey));
+    if (weekEntries.length) {
+      ws.hidden = false;
+      ws.innerHTML = `<div class="week-strip-title">Tu distribución semanal fija</div>
+        <div class="week-tags">${weekEntries.map((sh) => {
+          const sm = svcMeta(sh.svc);
+          return `<span class="wtag"><b>${esc(sh.dayLabel)}</b> <span class="wsvc ${sm.cls}">${esc(sh.svc)}</span>${sh.seat ? ` <span style="color:var(--muted);font-size:.74rem">(${esc(sh.seat.p)})</span>` : ''}</span>`;
+        }).join('')}</div>`;
+    } else {
+      ws.hidden = true;
+    }
+
+    // Calendario mensual (L M X J V S D) con nombre del servicio directo en cada día
+    const [year, mon] = state.monthKey.split('-').map(Number);
+    const firstDow = (new Date(year, mon - 1, 1).getDay() + 6) % 7; // 0 = Lunes .. 6 = Domingo
+    const lastDay = new Date(year, mon, 0).getDate();
+    const byDay = new Map();
+    const legendMap = new Map();
+    for (const sh of state.shifts) {
+      if (!byDay.has(sh.dayNum)) byDay.set(sh.dayNum, []);
+      byDay.get(sh.dayNum).push(sh);
+      const sm = svcMeta(sh.svc);
+      if (!legendMap.has(sh.svc)) legendMap.set(sh.svc, sm);
+    }
+    const dows = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
+    let html = dows.map((d) => `<div class="cal-dow">${d}</div>`).join('');
+    for (let i = 0; i < firstDow; i++) html += '<div></div>';
+    for (let d = 1; d <= lastDay; d++) {
+      const dateStr = `${year}-${String(mon).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+      const isToday = dateStr === today;
+      const list = byDay.get(d);
+      if (list && list.length) {
+        const first = list[0], sm = svcMeta(first.svc);
+        const lbl = list.map((x) => svcMeta(x.svc).code).filter((v, i, a) => a.indexOf(v) === i).join('/');
+        html += `<button type="button" class="cal-day shift ${sm.cls}${isToday ? ' today' : ''}" data-jump-date="${esc(first.date)}" title="${esc(list.map((x) => x.svc).join(' / '))}"><span class="cd-num">${d}</span><span class="cd-svc">${esc(lbl)}</span></button>`;
+      } else {
+        html += `<div class="cal-day${isToday ? ' today' : ''}"><span class="cd-num">${d}</span></div>`;
+      }
+    }
+    $('calGrid').innerHTML = html;
+
+    const leg = $('calLegend');
+    if (legendMap.size) {
+      leg.hidden = false;
+      leg.innerHTML = [...legendMap.entries()].map(([svc, sm]) => `<span class="cal-leg-item"><i class="cal-leg-dot" style="background:${sm.color}"></i>${esc(sm.code)}: ${esc(svc)}</span>`).join('');
+    } else {
+      leg.hidden = true;
+    }
+
+    // Lista de todas las guardias
+    $('shiftsList').innerHTML = state.shifts.length ? state.shifts.map((sh) => `
+      <article class="shift-card" id="sh-${esc(sh.date)}">
+        <div class="shift-top">
+          <div>
+            <div class="shift-date">${esc(sh.shortDate)}</div>
+            <div class="shift-svc">${esc(sh.svc)}</div>
+          </div>
+          ${sh.seat ? `<span class="seat-pill">Puesto ${esc(sh.seat.p)}</span>` : '<span class="seat-pill ext">Externo</span>'}
+        </div>
+        <div class="shift-meta"><span>🕐 Horario: <b>${esc(sh.timeText)}</b> (${sh.hrs} h)</span></div>
+        ${mealsHtml(sh.seat)}
+        <a class="gcal-mini" href="${esc(googleCalLink(sh))}" target="_blank" rel="noopener">+ Añadir esta guardia a Google Calendar</a>
+      </article>`).join('') : `<div class="card" style="text-align:center;color:var(--muted)">Sin guardias planificadas en ${esc(mName)}.</div>`;
+
+    $('btnOpenExport').disabled = !state.shifts.length;
+  }
+
+  function openDoctor(docNorm, docName) {
+    state.docNorm = docNorm;
+    state.docDisplay = docName;
+    try { localStorage.setItem(CONFIG.LAST_DOC_KEY, JSON.stringify({ norm: docNorm, name: docName })); } catch (_) {}
+    $('viewSearch').hidden = true;
+    $('viewDoctor').hidden = false;
+    $('btnChangeDoc').hidden = false;
+    renderDoctorView();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function showSearch() {
+    $('viewDoctor').hidden = true;
+    $('viewSearch').hidden = false;
+    $('btnChangeDoc').hidden = true;
+    renderQuickCard();
+    renderDoctorList();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function openExportSheet() {
+    if (!state.shifts.length) return;
+    $('expSub').textContent = `${state.shifts.length} guardia${state.shifts.length === 1 ? '' : 's'} de Planificación de ${monthLabelOf(state.monthKey)} (incluye servicio, horario y puesto).`;
+    $('gcalSingleList').innerHTML = state.shifts.map((sh) => `
+      <a class="gcal-row" href="${esc(googleCalLink(sh))}" target="_blank" rel="noopener">
+        <span><b>${esc(sh.shortDate)}</b> · ${esc(sh.svc)}${sh.seat ? ` (${esc(sh.seat.p)})` : ''}</span>
+        <span>+ Añadir</span>
+      </a>`).join('');
+    const wt = $('waTip');
+    wt.classList.toggle('urgent', isInAppBrowser());
+    $('exportSheet').hidden = false;
+  }
+
+  function setupInstallHint() {
+    const tip = $('installTip1'), txt = $('installTipTxt'), btn = $('btnInstallPwa');
+    const standalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+    if (standalone) { tip.hidden = true; return; }
+    if (isIOS()) {
+      txt.innerHTML = '<b>En iPhone:</b> toca el botón <b>Compartir</b> (cuadro con flecha) y elige <b>«Añadir a pantalla de inicio»</b> para tener el ícono de Venemergencia.';
+      btn.hidden = true;
+      tip.hidden = false;
+    }
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      state.installPrompt = e;
+      txt.innerHTML = '<b>En Android:</b> instala este portal en tu pantalla de inicio para abrir tus guardias con un toque.';
+      btn.hidden = false;
+      tip.hidden = false;
+    });
+    btn.addEventListener('click', async () => {
+      if (!state.installPrompt) return;
+      state.installPrompt.prompt();
+      try { await state.installPrompt.userChoice; } catch (_) {}
+      state.installPrompt = null;
+      tip.hidden = true;
+    });
+  }
+
+  async function loadData() {
+    if (CONFIG.LIVE_ENDPOINT) {
+      try {
+        const res = await fetch(`${CONFIG.LIVE_ENDPOINT}?action=publicPlan`, { cache: 'no-store' });
+        if (res.ok) {
+          const j = await res.json();
+          if (j && j.ok && j.months) { state.data = j; return; }
+        }
+      } catch (_) {}
+    }
+    const res = await fetch(`${CONFIG.DATA_URL}?t=${Date.now()}`, { cache: 'no-store' });
+    if (!res.ok) throw new Error('No se pudo cargar la planificación.');
+    state.data = await res.json();
+  }
+
+  async function init() {
+    setupInstallHint();
+    try {
+      await loadData();
+      populateMonths();
+      renderQuickCard();
+      renderDoctorList();
+    } catch (e) {
+      $('docList').innerHTML = `<div style="padding:1rem;color:var(--red);font-size:.88rem">Error cargando la planificación. Verifique su conexión y recargue.</div>`;
+    }
+
+    const onMonthChange = (val) => {
+      state.monthKey = val;
+      $('monthSel1').value = val;
+      $('monthSel2').value = val;
+      if (!$('viewDoctor').hidden) renderDoctorView();
+      else renderDoctorList();
+    };
+    $('monthSel1').addEventListener('change', (e) => onMonthChange(e.target.value));
+    $('monthSel2').addEventListener('change', (e) => onMonthChange(e.target.value));
+    $('searchIn').addEventListener('input', renderDoctorList);
+    $('docList').addEventListener('click', (e) => {
+      const b = e.target.closest('[data-doc]');
+      if (b) openDoctor(b.dataset.doc, b.dataset.name);
+    });
+    $('quickCard').addEventListener('click', () => {
+      const d = $('quickCard').dataset.doc, n = $('quickCard').dataset.name;
+      if (d && n) openDoctor(d, n);
+    });
+    $('btnChangeDoc').addEventListener('click', showSearch);
+    $('calGrid').addEventListener('click', (e) => {
+      const b = e.target.closest('[data-jump-date]'); if (!b) return;
+      document.querySelectorAll('#calGrid .cal-day.active').forEach((x) => x.classList.remove('active'));
+      b.classList.add('active');
+      const card = document.getElementById('sh-' + b.dataset.jumpDate);
+      if (card) {
+        card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        card.classList.add('flash');
+        setTimeout(() => card.classList.remove('flash'), 1200);
+      }
+    });
+    $('btnOpenExport').addEventListener('click', openExportSheet);
+    $('btnCloseExport').addEventListener('click', () => { $('exportSheet').hidden = true; });
+    $('exportSheet').addEventListener('click', (e) => { if (e.target === $('exportSheet')) $('exportSheet').hidden = true; });
+    $('btnExpApple').addEventListener('click', () => downloadIcs(true));
+    $('btnExpAndroid').addEventListener('click', () => downloadIcs(false));
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+})();
+</script>
+</body>
+</html>
